@@ -1,0 +1,1385 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SajdX - We Build Systems</title>
+    <meta name="description" content="SaaS systems and automations that organize scheduling, reminders, and customer workflows.">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    
+    <style>
+        /* ============================================
+           CSS VARIABLES & BASE STYLES
+           ============================================ */
+        :root {
+            --background: #0a0a0a;
+            --foreground: #fafafa;
+            --card: #0f0f0f;
+            --card-foreground: #fafafa;
+            --primary: #14b8a6;
+            --primary-foreground: #021a17;
+            --secondary: #1f1f1f;
+            --muted: #1f1f1f;
+            --muted-foreground: #8c8c8c;
+            --border: #2e2e2e;
+            --radius: 0.75rem;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", sans-serif;
+            background-color: var(--background);
+            color: var(--foreground);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            background: none;
+            font-family: inherit;
+        }
+
+        /* ============================================
+           UTILITY CLASSES
+           ============================================ */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+        }
+
+        .work-highlight {
+            background: linear-gradient(135deg, #14b8a6, #22d3ee);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* ============================================
+           ANIMATIONS
+           ============================================ */
+        @keyframes fadeInBlur {
+            0% {
+                opacity: 0;
+                filter: blur(10px);
+                transform: translateY(20px);
+            }
+            100% {
+                opacity: 1;
+                filter: blur(0);
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes ping {
+            75%, 100% {
+                transform: scale(2);
+                opacity: 0;
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.4; }
+            50% { opacity: 0.2; }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .animate-fadeInBlur {
+            animation: fadeInBlur 0.8s ease-out forwards;
+        }
+
+        .animate-fadeInBlur-delay-1 {
+            animation: fadeInBlur 0.8s ease-out 0.2s forwards;
+            opacity: 0;
+        }
+
+        .animate-fadeInBlur-delay-2 {
+            animation: fadeInBlur 0.8s ease-out 0.4s forwards;
+            opacity: 0;
+        }
+
+        .animate-fadeInBlur-delay-3 {
+            animation: fadeInBlur 0.8s ease-out 0.6s forwards;
+            opacity: 0;
+        }
+
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .animate-ping-slow {
+            animation: ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+        }
+
+        .animate-pulse-slow {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        /* ============================================
+           NAVIGATION
+           ============================================ */
+        .nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            transition: all 0.3s ease;
+        }
+
+        .nav.scrolled {
+            background: rgba(10, 10, 10, 0.8);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(46, 46, 46, 0.4);
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .nav-logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+
+        .nav-menu {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        .nav-link {
+            font-size: 0.875rem;
+            color: var(--muted-foreground);
+            transition: color 0.3s ease;
+        }
+
+        .nav-link:hover {
+            color: var(--foreground);
+        }
+
+        .nav-cta {
+            background: var(--primary);
+            color: var(--primary-foreground);
+            padding: 0.5rem 1.25rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            transition: opacity 0.3s ease;
+        }
+
+        .nav-cta:hover {
+            opacity: 0.9;
+        }
+
+        .nav-mobile-toggle {
+            display: none;
+            padding: 0.5rem;
+            color: var(--foreground);
+        }
+
+        .nav-mobile-menu {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: rgba(10, 10, 10, 0.95);
+            backdrop-filter: blur(20px);
+            padding: 1rem 1.5rem;
+            border-top: 1px solid rgba(46, 46, 46, 0.4);
+        }
+
+        .nav-mobile-menu.open {
+            display: block;
+        }
+
+        .nav-mobile-menu a,
+        .nav-mobile-menu button {
+            display: block;
+            width: 100%;
+            padding: 0.75rem 0;
+            text-align: left;
+            color: var(--muted-foreground);
+        }
+
+        .nav-mobile-menu .nav-cta {
+            text-align: center;
+            margin-top: 0.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .nav-menu {
+                display: none;
+            }
+            .nav-mobile-toggle {
+                display: block;
+            }
+        }
+
+        /* ============================================
+           HERO SECTION
+           ============================================ */
+        .hero {
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 0 1.5rem;
+            overflow: hidden;
+        }
+
+        .hero-gradient {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 60%;
+            background: radial-gradient(ellipse 80% 50% at 50% -20%, rgba(20, 184, 166, 0.15), transparent);
+            pointer-events: none;
+        }
+
+        .hero-mascot {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0.06;
+        }
+
+        .hero-mascot svg {
+            width: 80%;
+            max-width: 600px;
+            height: auto;
+            color: var(--primary);
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            max-width: 900px;
+        }
+
+        .hero-title {
+            font-size: clamp(2.5rem, 10vw, 6rem);
+            font-weight: 900;
+            text-transform: uppercase;
+            line-height: 1;
+            letter-spacing: -0.02em;
+        }
+
+        .hero-subtitle {
+            font-size: clamp(3rem, 12vw, 7rem);
+            font-weight: 900;
+            line-height: 1;
+            margin-top: 0.5rem;
+        }
+
+        .hero-description {
+            margin-top: 2rem;
+            font-size: 1.125rem;
+            color: var(--muted-foreground);
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .hero-buttons {
+            margin-top: 2.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        @media (min-width: 640px) {
+            .hero-buttons {
+                flex-direction: row;
+                justify-content: center;
+            }
+        }
+
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: white;
+            color: black;
+            padding: 1rem 2rem;
+            border-radius: 9999px;
+            font-weight: 700;
+            font-size: 1.125rem;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 0 30px rgba(255, 255, 255, 0.3);
+        }
+
+        .btn-primary svg {
+            transition: transform 0.3s ease;
+        }
+
+        .btn-primary:hover svg {
+            transform: translateX(4px);
+        }
+
+        .btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            border: 1px solid rgba(46, 46, 46, 0.6);
+            padding: 1rem 2rem;
+            border-radius: 9999px;
+            font-weight: 600;
+            font-size: 1.125rem;
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary:hover {
+            border-color: rgba(20, 184, 166, 0.5);
+            background: rgba(20, 184, 166, 0.05);
+        }
+
+        .hero-scroll {
+            position: absolute;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            color: var(--muted-foreground);
+        }
+
+        /* ============================================
+           SERVICES SECTION
+           ============================================ */
+        .services {
+            padding: 6rem 1.5rem;
+        }
+
+        .services-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .services-title {
+            font-size: clamp(2rem, 7vw, 4rem);
+            font-weight: 900;
+        }
+
+        .services-subtitle {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 0.3em;
+            margin-top: 1rem;
+        }
+
+        .services-current {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .services-current h3 {
+            font-size: clamp(1.5rem, 5vw, 2.5rem);
+            font-weight: 700;
+        }
+
+        .carousel-container {
+            position: relative;
+            perspective: 1000px;
+            margin-bottom: 2rem;
+        }
+
+        .carousel-cards {
+            position: relative;
+            height: 180px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        .carousel-card {
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            transition: all 0.7s cubic-bezier(0.4, 1.6, 0.3, 1);
+            cursor: pointer;
+        }
+
+        .carousel-card-inner {
+            width: 100%;
+            height: 100%;
+            border-radius: 1rem;
+            border: 2px solid;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .carousel-card.active .carousel-card-inner {
+            border-color: var(--primary);
+            background: rgba(20, 184, 166, 0.1);
+            box-shadow: 0 0 30px rgba(20, 184, 166, 0.4), 0 0 60px rgba(20, 184, 166, 0.15);
+        }
+
+        .carousel-card:not(.active) .carousel-card-inner {
+            border-color: rgba(46, 46, 46, 0.3);
+            background: rgba(15, 15, 15, 0.6);
+        }
+
+        .carousel-card:not(.active):hover .carousel-card-inner {
+            border-color: rgba(20, 184, 166, 0.4);
+        }
+
+        .carousel-card svg {
+            width: 48px;
+            height: 48px;
+        }
+
+        .carousel-card.active svg {
+            color: var(--primary);
+        }
+
+        .carousel-card:not(.active) svg {
+            color: var(--muted-foreground);
+        }
+
+        .carousel-nav {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .carousel-nav button {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            border: 1px solid rgba(46, 46, 46, 0.4);
+            background: rgba(15, 15, 15, 0.8);
+            color: var(--muted-foreground);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .carousel-nav button:hover {
+            color: var(--foreground);
+            border-color: rgba(20, 184, 166, 0.4);
+            background: rgba(20, 184, 166, 0.1);
+        }
+
+        .carousel-dots {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .carousel-dot {
+            height: 6px;
+            border-radius: 9999px;
+            transition: all 0.3s ease;
+            background: rgba(140, 140, 140, 0.3);
+            width: 6px;
+        }
+
+        .carousel-dot.active {
+            width: 24px;
+            background: var(--primary);
+        }
+
+        .services-description {
+            text-align: center;
+            color: var(--muted-foreground);
+            max-width: 500px;
+            margin: 2rem auto 0;
+        }
+
+        /* ============================================
+           DEMO SECTION
+           ============================================ */
+        .demo {
+            padding: 6rem 1.5rem;
+        }
+
+        .demo-badge {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .demo-badge span {
+            display: inline-block;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            color: rgba(20, 184, 166, 0.8);
+            border: 1px solid rgba(20, 184, 166, 0.3);
+            border-radius: 9999px;
+            padding: 0.5rem 1rem;
+        }
+
+        .phone-mockup {
+            max-width: 320px;
+            margin: 0 auto;
+            background: linear-gradient(145deg, #141414, #0a0a0a);
+            border-radius: 2.5rem;
+            border: 2px solid rgba(46, 46, 46, 0.6);
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .phone-notch {
+            display: flex;
+            justify-content: center;
+            padding: 0.5rem;
+        }
+
+        .phone-notch div {
+            height: 6px;
+            width: 40px;
+            border-radius: 9999px;
+            background: rgba(46, 46, 46, 0.6);
+        }
+
+        .phone-screen {
+            padding: 0.25rem;
+            padding-bottom: 0.5rem;
+        }
+
+        .phone-content {
+            position: relative;
+            min-height: 420px;
+            background: rgba(10, 10, 10, 0.8);
+            border-radius: 0 0 2rem 2rem;
+            overflow: hidden;
+        }
+
+        .phone-watermark {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+        }
+
+        .phone-watermark span {
+            font-size: 2rem;
+            font-weight: 900;
+            color: rgba(20, 184, 166, 0.05);
+        }
+
+        .phone-inner {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 420px;
+            padding: 1.5rem;
+            text-align: center;
+            gap: 1.5rem;
+        }
+
+        .phone-logo {
+            font-size: 1.25rem;
+            font-weight: 900;
+        }
+
+        .phone-text {
+            font-size: 0.75rem;
+            color: var(--muted-foreground);
+            line-height: 1.5;
+            max-width: 200px;
+        }
+
+        .call-button {
+            position: relative;
+        }
+
+        .call-button-ping {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            background: rgba(20, 184, 166, 0.3);
+        }
+
+        .call-button-pulse {
+            position: absolute;
+            inset: -1rem;
+            border-radius: 50%;
+            background: rgba(20, 184, 166, 0.1);
+        }
+
+        .call-button-main {
+            position: relative;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: var(--primary-foreground);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 30px rgba(20, 184, 166, 0.4);
+            transition: transform 0.3s ease;
+        }
+
+        .call-button:hover .call-button-main {
+            transform: scale(1.1);
+        }
+
+        .call-hint {
+            font-size: 0.75rem;
+            color: rgba(20, 184, 166, 0.6);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        /* Demo Active State */
+        .demo-active {
+            display: none;
+        }
+
+        .demo-active.show {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .demo-initial.hide {
+            display: none;
+        }
+
+        .demo-avatar {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: rgba(20, 184, 166, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .demo-avatar svg {
+            color: var(--primary);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .demo-dots {
+            display: flex;
+            gap: 4px;
+        }
+
+        .demo-dots span {
+            width: 8px;
+            height: 8px;
+            background: var(--primary);
+            border-radius: 50%;
+            animation: bounce 0.6s ease-in-out infinite;
+        }
+
+        .demo-dots span:nth-child(2) {
+            animation-delay: 0.15s;
+        }
+
+        .demo-dots span:nth-child(3) {
+            animation-delay: 0.3s;
+        }
+
+        .demo-message {
+            background: rgba(15, 15, 15, 0.8);
+            border-radius: 1rem;
+            padding: 1rem;
+            margin-top: 1rem;
+            border: 1px solid rgba(46, 46, 46, 0.4);
+        }
+
+        .demo-message p {
+            font-size: 0.875rem;
+        }
+
+        .demo-end-btn {
+            margin-top: 1rem;
+            font-size: 0.75rem;
+            color: var(--muted-foreground);
+            transition: color 0.3s ease;
+        }
+
+        .demo-end-btn:hover {
+            color: var(--foreground);
+        }
+
+        .demo-cta {
+            display: flex;
+            justify-content: center;
+            margin-top: 2.5rem;
+        }
+
+        /* ============================================
+           FAQ SECTION
+           ============================================ */
+        .faq {
+            padding: 6rem 1.5rem;
+        }
+
+        .faq-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .faq-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 0.3em;
+            margin-bottom: 0.75rem;
+        }
+
+        .faq-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        @media (min-width: 768px) {
+            .faq-title {
+                font-size: 1.875rem;
+            }
+        }
+
+        .faq-list {
+            max-width: 768px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .faq-item {
+            border: 1px solid var(--border);
+            border-radius: 0.75rem;
+            padding: 0 1.25rem;
+            background: rgba(15, 15, 15, 0.6);
+            transition: border-color 0.3s ease;
+        }
+
+        .faq-item:hover {
+            border-color: rgba(20, 184, 166, 0.3);
+        }
+
+        .faq-question {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem 0;
+            font-size: 0.875rem;
+            font-weight: 500;
+            text-align: left;
+            color: var(--foreground);
+        }
+
+        .faq-question svg {
+            flex-shrink: 0;
+            transition: transform 0.3s ease;
+        }
+
+        .faq-item.open .faq-question svg {
+            transform: rotate(180deg);
+        }
+
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease, padding 0.3s ease;
+        }
+
+        .faq-item.open .faq-answer {
+            max-height: 200px;
+            padding-bottom: 1rem;
+        }
+
+        .faq-answer p {
+            font-size: 0.875rem;
+            color: var(--muted-foreground);
+        }
+
+        /* ============================================
+           FOOTER
+           ============================================ */
+        .footer {
+            border-top: 1px solid rgba(46, 46, 46, 0.4);
+            padding: 3rem 1.5rem;
+        }
+
+        .footer-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        @media (min-width: 768px) {
+            .footer-container {
+                flex-direction: row;
+                justify-content: space-between;
+            }
+        }
+
+        .footer-logo {
+            font-size: 1.5rem;
+            font-weight: 900;
+        }
+
+        .footer-social {
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        .footer-social a {
+            color: var(--muted-foreground);
+            transition: all 0.3s ease;
+        }
+
+        .footer-social a:hover {
+            color: var(--primary);
+            transform: translateY(-3px);
+        }
+
+        .footer-copyright {
+            font-size: 0.875rem;
+            color: var(--muted-foreground);
+        }
+
+        /* ============================================
+           SCROLLBAR
+           ============================================ */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #0f0f0f;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #333;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary);
+        }
+
+        ::selection {
+            background: var(--primary);
+            color: var(--primary-foreground);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="nav" id="nav">
+        <div class="nav-container">
+            <a href="#" class="nav-logo">
+                <span class="work-highlight">SajdX</span>
+            </a>
+            
+            <div class="nav-menu">
+                <a href="#services" class="nav-link">Υπηρεσίες</a>
+                <a href="#demo" class="nav-link">Demo</a>
+                <a href="#faq" class="nav-link">FAQ</a>
+                <button class="nav-cta">Επικοινωνία</button>
+            </div>
+
+            <button class="nav-mobile-toggle" id="mobileToggle">
+                <i data-lucide="menu" id="menuIcon"></i>
+            </button>
+        </div>
+
+        <div class="nav-mobile-menu" id="mobileMenu">
+            <a href="#services" onclick="closeMobileMenu()">Υπηρεσίες</a>
+            <a href="#demo" onclick="closeMobileMenu()">Demo</a>
+            <a href="#faq" onclick="closeMobileMenu()">FAQ</a>
+            <button class="nav-cta">Επικοινωνία</button>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-gradient"></div>
+        
+        <!-- Mascot Background -->
+        <div class="hero-mascot">
+            <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="50" y="60" width="100" height="80" rx="20" fill="currentColor" opacity="0.3"/>
+                <rect x="60" y="70" width="80" height="50" rx="10" fill="currentColor" opacity="0.5"/>
+                <circle cx="80" cy="95" r="10" fill="currentColor"/>
+                <circle cx="120" cy="95" r="10" fill="currentColor"/>
+                <rect x="85" y="110" width="30" height="5" rx="2" fill="currentColor" opacity="0.6"/>
+                <rect x="70" y="30" width="60" height="35" rx="10" fill="currentColor" opacity="0.4"/>
+                <rect x="95" y="15" width="10" height="20" rx="5" fill="currentColor" opacity="0.6"/>
+                <circle cx="100" cy="10" r="6" fill="currentColor"/>
+                <rect x="30" y="80" width="25" height="10" rx="5" fill="currentColor" opacity="0.4"/>
+                <rect x="145" y="80" width="25" height="10" rx="5" fill="currentColor" opacity="0.4"/>
+                <rect x="60" y="140" width="20" height="40" rx="8" fill="currentColor" opacity="0.4"/>
+                <rect x="120" y="140" width="20" height="40" rx="8" fill="currentColor" opacity="0.4"/>
+            </svg>
+        </div>
+
+        <div class="hero-content">
+            <h1 class="hero-title animate-fadeInBlur">WE BUILD SYSTEMS</h1>
+            <div class="hero-subtitle animate-fadeInBlur-delay-1">
+                and they <span class="work-highlight">work</span>!
+            </div>
+            <p class="hero-description animate-fadeInBlur-delay-2">
+                Συστήματα AI και αυτοματισμοί που οργανώνουν προγραμματισμό, 
+                υπενθυμίσεις και ροές εργασίας πελατών.
+            </p>
+            <div class="hero-buttons animate-fadeInBlur-delay-3">
+                <a href="#services" class="btn-primary">
+                    Ξεκινήστε τώρα
+                    <i data-lucide="arrow-right"></i>
+                </a>
+                <a href="#demo" class="btn-secondary">
+                    Δείτε Demo
+                </a>
+            </div>
+        </div>
+
+        <div class="hero-scroll animate-float">
+            <i data-lucide="chevron-down"></i>
+        </div>
+    </section>
+
+    <!-- Services Section -->
+    <section class="services" id="services">
+        <div class="services-header">
+            <h2 class="services-title">ΤΙ ΠΡΟΣΦΕΡΟΥΜΕ</h2>
+            <p class="services-subtitle">Οι Υπηρεσίες μας</p>
+        </div>
+
+        <div class="services-current">
+            <h3 id="currentServiceTitle">AI Receptionist</h3>
+        </div>
+
+        <div class="carousel-container">
+            <div class="carousel-cards" id="carouselCards">
+                <!-- Cards will be generated by JS -->
+            </div>
+
+            <div class="carousel-nav">
+                <button onclick="prevService()" aria-label="Previous">
+                    <i data-lucide="chevron-left"></i>
+                </button>
+                <button onclick="nextService()" aria-label="Next">
+                    <i data-lucide="chevron-right"></i>
+                </button>
+            </div>
+
+            <div class="carousel-dots" id="carouselDots">
+                <!-- Dots will be generated by JS -->
+            </div>
+        </div>
+
+        <p class="services-description" id="currentServiceDescription">
+            Εικονικός ρεσεψιονίστ 24/7 που απαντά στους πελάτες σας
+        </p>
+    </section>
+
+    <!-- Demo Section -->
+    <section class="demo" id="demo">
+        <div class="demo-badge">
+            <span>Δοκιμάστε το live</span>
+        </div>
+
+        <div class="phone-mockup">
+            <div class="phone-notch">
+                <div></div>
+            </div>
+            <div class="phone-screen">
+                <div class="phone-content">
+                    <div class="phone-watermark">
+                        <span>SajdX</span>
+                    </div>
+                    
+                    <div class="phone-inner">
+                        <!-- Initial State -->
+                        <div class="demo-initial" id="demoInitial">
+                            <span class="phone-logo work-highlight">SajdX</span>
+                            <p class="phone-text">
+                                Δοκιμάστε να μιλήσετε με τον AI Receptionist μας
+                            </p>
+                            <button class="call-button" onclick="startDemo()">
+                                <div class="call-button-ping animate-ping-slow"></div>
+                                <div class="call-button-pulse animate-pulse-slow"></div>
+                                <div class="call-button-main">
+                                    <i data-lucide="phone"></i>
+                                </div>
+                            </button>
+                            <span class="call-hint">Πατήστε για κλήση</span>
+                        </div>
+
+                        <!-- Active State -->
+                        <div class="demo-active" id="demoActive">
+                            <div class="demo-avatar">
+                                <i data-lucide="bot"></i>
+                            </div>
+                            <p style="font-size: 0.875rem; font-weight: 500;">AI Receptionist</p>
+                            <div class="demo-dots">
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                            </div>
+                            <p style="font-size: 0.75rem; color: var(--muted-foreground);">Συνδέεται...</p>
+                            <div class="demo-message">
+                                <p>Γεια σας! 👋 Είμαι ο AI βοηθός της SajdX. Πώς μπορώ να σας εξυπηρετήσω σήμερα;</p>
+                            </div>
+                            <button class="demo-end-btn" onclick="endDemo()">
+                                Τερματισμός Demo
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="demo-cta">
+            <button class="btn-primary">
+                Δείτε περισσότερα
+                <i data-lucide="arrow-right"></i>
+            </button>
+        </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section class="faq" id="faq">
+        <div class="faq-header">
+            <p class="faq-label">FAQ</p>
+            <h2 class="faq-title">Συχνές ερωτήσεις</h2>
+        </div>
+
+        <div class="faq-list" id="faqList">
+            <!-- FAQ items will be generated by JS -->
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-logo">
+                <span class="work-highlight">SajdX</span>
+            </div>
+
+            <div class="footer-social">
+                <a href="#" aria-label="Instagram">
+                    <i data-lucide="instagram"></i>
+                </a>
+                <a href="#" aria-label="Facebook">
+                    <i data-lucide="facebook"></i>
+                </a>
+                <a href="#" aria-label="Twitter">
+                    <i data-lucide="twitter"></i>
+                </a>
+                <a href="#" aria-label="LinkedIn">
+                    <i data-lucide="linkedin"></i>
+                </a>
+            </div>
+
+            <p class="footer-copyright">
+                © 2026 SajdX. All rights reserved.
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        // ============================================
+        // DATA
+        // ============================================
+        const services = [
+            {
+                id: 1,
+                title: "AI Receptionist",
+                description: "Εικονικός ρεσεψιονίστ 24/7 που απαντά στους πελάτες σας",
+                icon: "bot"
+            },
+            {
+                id: 2,
+                title: "Online Booking",
+                description: "Σύστημα online κρατήσεων για εύκολο προγραμματισμό",
+                icon: "calendar"
+            },
+            {
+                id: 3,
+                title: "Social Media Managing",
+                description: "Διαχείριση social media για μέγιστη απήχηση",
+                icon: "share-2"
+            },
+            {
+                id: 4,
+                title: "Premium Website Design",
+                description: "Σχεδιασμός premium ιστοσελίδων που εντυπωσιάζουν",
+                icon: "palette"
+            }
+        ];
+
+        const faqs = [
+            {
+                question: "Μπορώ να συνδυάσω τον AI Receptionist με το σύστημα κρατήσεων;",
+                answer: "Ναι, φυσικά! Ο AI Receptionist μπορεί να ενσωματωθεί πλήρως με το σύστημα κρατήσεων μας, επιτρέποντας στους πελάτες σας να κλείνουν ραντεβού αυτόματα μέσω της συνομιλίας."
+            },
+            {
+                question: "Πόσο γρήγορα στήνεται;",
+                answer: "Η βασική εγκατάσταση ολοκληρώνεται σε 24-48 ώρες. Για πιο σύνθετες προσαρμογές, μπορεί να χρειαστούν 3-5 εργάσιμες ημέρες."
+            },
+            {
+                question: "Χρειάζεται να έχω τεχνικές γνώσεις;",
+                answer: "Όχι! Αναλαμβάνουμε εμείς όλη την τεχνική υλοποίηση. Εσείς απλά μας λέτε τι χρειάζεστε και εμείς το φτιάχνουμε."
+            },
+            {
+                question: "Μπορείτε να φτιάξετε κάτι custom για εμένα;",
+                answer: "Απολύτως! Εξειδικευόμαστε σε custom λύσεις. Επικοινωνήστε μαζί μας για να συζητήσουμε τις ανάγκες σας."
+            },
+            {
+                question: "Πώς μπορώ να επικοινωνήσω μαζί σας;",
+                answer: "Μπορείτε να επικοινωνήσετε μαζί μας μέσω των social media μας, ή να δοκιμάσετε τον AI Receptionist μας για άμεση εξυπηρέτηση!"
+            },
+            {
+                question: "Πού μπορώ να δω τις τιμές σας;",
+                answer: "Οι τιμές μας εξαρτώνται από τις ανάγκες κάθε επιχείρησης. Επικοινωνήστε μαζί μας για ένα εξατομικευμένο πακέτο."
+            }
+        ];
+
+        // ============================================
+        // STATE
+        // ============================================
+        let activeServiceIndex = 0;
+        let mobileMenuOpen = false;
+
+        // ============================================
+        // NAVIGATION
+        // ============================================
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('nav');
+            if (window.scrollY > 50) {
+                nav.classList.add('scrolled');
+            } else {
+                nav.classList.remove('scrolled');
+            }
+        });
+
+        document.getElementById('mobileToggle').addEventListener('click', () => {
+            mobileMenuOpen = !mobileMenuOpen;
+            const menu = document.getElementById('mobileMenu');
+            const icon = document.getElementById('menuIcon');
+            
+            if (mobileMenuOpen) {
+                menu.classList.add('open');
+                icon.setAttribute('data-lucide', 'x');
+            } else {
+                menu.classList.remove('open');
+                icon.setAttribute('data-lucide', 'menu');
+            }
+            lucide.createIcons();
+        });
+
+        function closeMobileMenu() {
+            mobileMenuOpen = false;
+            document.getElementById('mobileMenu').classList.remove('open');
+            document.getElementById('menuIcon').setAttribute('data-lucide', 'menu');
+            lucide.createIcons();
+        }
+
+        // ============================================
+        // CAROUSEL
+        // ============================================
+        function getCardStyle(index) {
+            const diff = index - activeServiceIndex;
+            const normalizedDiff = ((diff + services.length) % services.length);
+            
+            if (normalizedDiff === 0) {
+                return {
+                    transform: 'translateX(0) scale(1) rotateY(0deg)',
+                    opacity: 1,
+                    zIndex: 4
+                };
+            } else if (normalizedDiff === 1) {
+                return {
+                    transform: 'translateX(70px) translateY(-30px) scale(0.8) rotateY(-15deg)',
+                    opacity: 0.7,
+                    zIndex: 3
+                };
+            } else if (normalizedDiff === services.length - 1) {
+                return {
+                    transform: 'translateX(-70px) translateY(-30px) scale(0.8) rotateY(15deg)',
+                    opacity: 0.7,
+                    zIndex: 3
+                };
+            } else {
+                return {
+                    transform: 'translateY(-50px) scale(0.55)',
+                    opacity: 0.3,
+                    zIndex: 1
+                };
+            }
+        }
+
+        function renderCarousel() {
+            const container = document.getElementById('carouselCards');
+            const dotsContainer = document.getElementById('carouselDots');
+            
+            container.innerHTML = services.map((service, index) => {
+                const style = getCardStyle(index);
+                const isActive = index === activeServiceIndex;
+                return `
+                    <div class="carousel-card ${isActive ? 'active' : ''}" 
+                         style="transform: ${style.transform}; opacity: ${style.opacity}; z-index: ${style.zIndex};"
+                         onclick="setActiveService(${index})">
+                        <div class="carousel-card-inner">
+                            <i data-lucide="${service.icon}"></i>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            dotsContainer.innerHTML = services.map((_, index) => `
+                <button class="carousel-dot ${index === activeServiceIndex ? 'active' : ''}" 
+                        onclick="setActiveService(${index})"></button>
+            `).join('');
+
+            document.getElementById('currentServiceTitle').textContent = services[activeServiceIndex].title;
+            document.getElementById('currentServiceDescription').textContent = services[activeServiceIndex].description;
+
+            lucide.createIcons();
+        }
+
+        function setActiveService(index) {
+            activeServiceIndex = index;
+            renderCarousel();
+        }
+
+        function nextService() {
+            activeServiceIndex = (activeServiceIndex + 1) % services.length;
+            renderCarousel();
+        }
+
+        function prevService() {
+            activeServiceIndex = (activeServiceIndex - 1 + services.length) % services.length;
+            renderCarousel();
+        }
+
+        // ============================================
+        // DEMO
+        // ============================================
+        function startDemo() {
+            document.getElementById('demoInitial').classList.add('hide');
+            document.getElementById('demoActive').classList.add('show');
+        }
+
+        function endDemo() {
+            document.getElementById('demoInitial').classList.remove('hide');
+            document.getElementById('demoActive').classList.remove('show');
+        }
+
+        // ============================================
+        // FAQ
+        // ============================================
+        function renderFAQ() {
+            const container = document.getElementById('faqList');
+            container.innerHTML = faqs.map((faq, index) => `
+                <div class="faq-item" id="faq-${index}">
+                    <button class="faq-question" onclick="toggleFAQ(${index})">
+                        ${faq.question}
+                        <i data-lucide="chevron-down"></i>
+                    </button>
+                    <div class="faq-answer">
+                        <p>${faq.answer}</p>
+                    </div>
+                </div>
+            `).join('');
+            
+            lucide.createIcons();
+        }
+
+        function toggleFAQ(index) {
+            const item = document.getElementById(`faq-${index}`);
+            const wasOpen = item.classList.contains('open');
+            
+            // Close all
+            document.querySelectorAll('.faq-item').forEach(el => el.classList.remove('open'));
+            
+            // Open clicked if it wasn't open
+            if (!wasOpen) {
+                item.classList.add('open');
+            }
+        }
+
+        // ============================================
+        // INIT
+        // ============================================
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            renderCarousel();
+            renderFAQ();
+        });
+    </script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"7f7b0fd8732c4326aae4b9d58d5c514a","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>
